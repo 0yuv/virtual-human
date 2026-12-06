@@ -1,0 +1,110 @@
+# Virtual human, brain slice
+
+A first organ for a virtual human: a cortical-column model fit to a real EEG
+spectrum, with the measured and modelled spectra on the same axes.
+
+A virtual human is a computational model of human physiology. The honest version
+is not a whole-body simulation. It is a set of single-organ models that each
+reproduce a measured signal within a stated tolerance, coupled where the evidence
+allows. This repository is the first organ, the brain, and its first check: does a
+standard cortical-column model reproduce the alpha rhythm of a resting human.
+
+The model is the Jansen-Rit column: three coupled neural populations (pyramidal,
+excitatory, inhibitory) represented by their average post-synaptic potentials. It
+is the standard lumped model of cortical dynamics. Fitted to the eyes-closed EEG of
+one subject, it lands on the **10.74 Hz alpha peak to within a fraction of a
+hertz**.
+
+## Results
+
+Target: BCI Competition IV 2a, subject 1, eyes-closed baseline run, 118 seconds at
+250 Hz, five posterior electrodes. The measured alpha peak is at **10.74 Hz** on
+the parietal channels.
+
+![measured vs modelled spectrum](results/spectrum_overlay.png)
+
+| Channel | Peak measured | Peak model | Error | BW model | BW measured |
+|---|---|---|---|---|---|
+| Cz | 10.50 Hz | 10.50 Hz | 0.00 Hz | 0.73 Hz | 1.95 Hz |
+| Pz | 10.74 Hz | 10.74 Hz | 0.00 Hz | 0.49 Hz | 1.95 Hz |
+| CPz | 10.50 Hz | 10.50 Hz | 0.00 Hz | 0.73 Hz | 1.71 Hz |
+| P1 | 10.74 Hz | 10.74 Hz | 0.00 Hz | 0.73 Hz | 2.20 Hz |
+| P2 | 10.74 Hz | 10.74 Hz | 0.00 Hz | 0.73 Hz | 1.71 Hz |
+
+Every channel's peak frequency is recovered to within one FFT bin (0.25 Hz) at
+1 Hz resolution, reported as 0.00 Hz error at the sampled grid.
+
+The bandwidth does not match: a single deterministic column produces a sharper
+rhythm (0.49 to 0.73 Hz) than a scalp recording (1.71 to 2.20 Hz), which is
+broadened by noise and by the heterogeneity of many columns under one electrode.
+That gap is the stated limit of a one-column model, not a defect to hide. It is
+also exactly what the real spectrum shows in the figure: the measured curve sits
+on a 1/f floor the model does not have.
+
+## Reproduce
+
+```
+pip install -r requirements.txt
+make test                  # 6 checks, see below
+make fit                   # fit the column to the EEG spectrum, write results/
+make figures               # draw the measured-vs-modelled overlay
+```
+
+The EEG comes from the `eeg-motor-imagery` repository's BCI IV 2a download. The
+fit reads `data/bciciv2a/A01T.mat` run 0 (eyes closed); no raw data is
+redistributed here.
+
+## What is checked
+
+`make test` runs six checks, each tied to a claim above:
+
+1. The sigmoid firing-rate function is monotone and bounded, and equals `e0` at the
+   threshold `v0`.
+2. At low external drive the column settles to a fixed point (flat signal).
+3. At `p=180` the column oscillates in the alpha band (8 to 13 Hz).
+4. The spectral peak is the same at 250 Hz and 1000 Hz sampling, so the integrator
+   is not introducing an artefact.
+5. The derivative function has the right shape.
+6. The fit recovers the peak frequency of a synthetic target built from the model.
+
+## The model
+
+Three populations per column, six state variables, coupled differential equations
+(Jansen & Rit, Biological Cybernetics 70(1), 1995):
+
+```
+dy0/dt = y3
+dy1/dt = y4
+dy2/dt = y5
+dy3/dt = A a S(y1 - y2)              - 2 a y3 - a^2 y0
+dy4/dt = A a (p + C2 S(C1 y0))       - 2 a y4 - a^2 y1
+dy5/dt = B b C4 S(C3 y0)             - 2 b y5 - b^2 y2
+S(v)   = 2 e0 / (1 + exp(r (v0 - v)))
+```
+
+The measured signal is `y1 - y2`, the net pyramidal post-synaptic potential. The
+integrator is scipy's adaptive RK45 at rtol 1e-6; a 20 s run takes about ten
+milliseconds.
+
+## Fitting
+
+Only a few parameters are identifiable from one resting recording, so only a few
+are fitted: the external drive `p` (which sets the regime and frequency) and the
+excitatory/inhibitory gains `A`, `B` (which set sharpness). Everything else stays
+at its canonical value. The objective compares the log power spectrum with a
+log-linear 1/f background removed, because real EEG carries 1/f from sources a
+single column does not represent. The search is multi-start over `p` so it does not
+stall in the slow-wave regime near `p=125`, where the rhythm is about 7 Hz.
+
+## Related work
+
+Jansen-Rit (1995) is the reference cortical-column model. The alpha rhythm and its
+reactivity are long-established EEG phenomena. This work contributes a clean
+implementation, a real-data fit with the peak-frequency check, and an explicit
+statement of where one column stops matching a scalp recording.
+
+## Scope
+
+One model, one organ, one subject, one spectral check. It is a first slice of a
+virtual human, not a brain and not a body. Later stages: couple the cardiovascular
+model through blood pressure, add an uncertainty layer, then a personal twin.

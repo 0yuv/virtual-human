@@ -1,0 +1,120 @@
+{
+  "mat": "/home/yuv/dev/portfolio/repos/eeg-motor-imagery/data/bciciv2a/A01T.mat",
+  "records": [
+    {
+      "eeg": {
+        "run_index": 0,
+        "channel": "Cz",
+        "duration_s": 118.7,
+        "fs": 250.0
+      },
+      "fit": {
+        "params": {
+          "p": 155.9805450122239,
+          "A": 3.176627890194812,
+          "B": 19.641267628092486
+        },
+        "objective": 0.10856640619692638,
+        "peak_hz_fit": 10.498046875,
+        "peak_hz_target": 10.498046875,
+        "peak_error_hz": 0.0,
+        "bandwidth_hz_fit": 0.732421875,
+        "bandwidth_hz_target": 1.953125,
+        "corr_detrended_log": 0.6757447037781248,
+        "n_starts": 6
+      }
+    },
+    {
+      "eeg": {
+        "run_index": 0,
+        "channel": "Pz",
+        "duration_s": 118.7,
+        "fs": 250.0
+      },
+      "fit": {
+        "params": {
+          "p": 173.28172846125932,
+          "A": 3.2472135217245954,
+          "B": 18.94701788208183
+        },
+        "objective": 0.2145453407558612,
+        "peak_hz_fit": 10.7421875,
+        "peak_hz_target": 10.7421875,
+        "peak_error_hz": 0.0,
+        "bandwidth_hz_fit": 0.48828125,
+        "bandwidth_hz_target": 1.953125,
+        "corr_detrended_log": 0.6234806206486009,
+        "n_starts": 6
+      }
+    },
+    {
+      "eeg": {
+        "run_index": 0,
+        "channel": "CPz",
+        "duration_s": 118.7,
+        "fs": 250.0
+      },
+      "fit": {
+        "params": {
+          "p": 181.50474011401974,
+          "A": 3.128057110677391,
+          "B": 20.362902718535707
+        },
+        "objective": 0.1247033273778117,
+        "peak_hz_fit": 10.498046875,
+        "peak_hz_target": 10.498046875,
+        "peak_error_hz": 0.0,
+        "bandwidth_hz_fit": 0.732421875,
+        "bandwidth_hz_target": 1.708984375,
+        "corr_detrended_log": 0.6797529590169684,
+        "n_starts": 6
+      }
+    },
+    {
+      "eeg": {
+        "run_index": 0,
+        "channel": "P1",
+        "duration_s": 118.7,
+        "fs": 250.0
+      },
+      "fit": {
+        "params": {
+          "p": 219.48420635605046,
+          "A": 3.249192915040314,
+          "B": 19.3441456019437
+        },
+        "objective": 0.23538066692265108,
+        "peak_hz_fit": 10.7421875,
+        "peak_hz_target": 10.7421875,
+        "peak_error_hz": 0.0,
+        "bandwidth_hz_fit": 0.732421875,
+        "bandwidth_hz_target": 2.197265625,
+        "corr_detrended_log": 0.6265234129823798,
+        "n_starts": 6
+      }
+    },
+    {
+      "eeg": {
+        "run_index": 0,
+        "channel": "P2",
+        "duration_s": 118.7,
+        "fs": 250.0
+      },
+      "fit": {
+        "params": {
+          "p": 154.8133424949806,
+          "A": 3.2468064750879098,
+          "B": 18.838273705110073
+        },
+        "objective": 0.20009952400857564,
+        "peak_hz_fit": 10.7421875,
+        "peak_hz_target": 10.7421875,
+        "peak_error_hz": 0.0,
+        "bandwidth_hz_fit": 0.732421875,
+        "bandwidth_hz_target": 1.708984375,
+        "corr_detrended_log": 0.6266740731544299,
+        "n_starts": 6
+      }
+    }
+  ]
+}
