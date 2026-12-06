@@ -1,5 +1,5 @@
 ---
-title: Cortical Column
+title: Virtual Human
 emoji: 🧠
 colorFrom: blue
 colorTo: green
@@ -8,19 +8,17 @@ pinned: false
 license: mit
 ---
 
-# Cortical column fitted to a real EEG
+# Virtual human · organ 1: the cortex
 
-The Jansen-Rit neural-mass column, integrated live in the browser. The blue curve
-is a measured eyes-closed EEG power spectrum (BCI Competition IV 2a, subject 1,
-Pz). The orange curve is the model, computed from the sliders by an in-browser
-RK4 integration and DFT.
+A virtual human is a model of the body built one organ at a time, each reproducing a
+measured signal before it is coupled to the next. This demo is the first link: a
+Jansen-Rit cortical column, integrated live in the browser with RK4, fit against a
+real eyes-closed EEG.
 
-Drag the external drive `p` and watch the modelled alpha rhythm move; at the
-fitted value (p=200, canonical gains) the model peak sits on the measured one at
-10.74 Hz.
+Pick an electrode, drag the column drive, and watch the modelled alpha rhythm move.
+At the fitted drive the model peak sits on the measured one at 10.74 Hz. The model
+bandwidth stays narrower than the recording, because one deterministic column has no
+1/f floor and no heterogeneity across the thousand columns under one electrode. That
+gap is the specification for organ stage 2.
 
-The modelled peak is narrower than the measured one, and the real spectrum sits on
-a 1/f floor the single column does not produce. That gap is what a one-organ first
-slice of a virtual human looks like.
-
-Source and fitting code: https://github.com/0yuv/virtual-human
+Code and fitting: https://github.com/0yuv/virtual-human
