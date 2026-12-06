@@ -19,9 +19,35 @@ limit cycle (1.05 mV, no decay over 120 s). The modelled bandwidth is narrower t
 the recording, which tells you the next model must be a population of columns with
 distributed parameters rather than a better fit of this one.
 
+## Population test: does heterogeneity explain the bandwidth?
+
+Stage 1's stated limit is a bandwidth gap: one column is about **0.12 Hz** wide at
+half power, the scalp recording **1.95 Hz**. The natural next hypothesis is that a
+sum of columns with distributed parameters is broader than one. This repo tests it
+(`src/population.py`, results in `results/population.json`), summing twelve columns
+with parameters spread across a range, at the same spectral resolution as the
+recording:
+
+| Population | Peak | Half-power width |
+|---|---|---|
+| Single column (p=200) | 10.86 Hz | 0.122 Hz |
+| Drive spread, p 150 to 300 | 11.05 Hz | 0.549 Hz |
+| Gain spread, B 16 to 28 | 10.25 Hz | 0.183 Hz |
+| Measured scalp (Pz) | 10.74 Hz | 1.95 Hz |
+
+**The result is negative and it is the useful one.** Parameter heterogeneity widens
+the sum from 0.12 to at most 0.55 Hz, still a factor of about four short of the
+recording. A single deterministic column, even a population of them, cannot produce
+the scalp bandwidth. What is missing is what one column has no term for: neural
+noise, the mixing of functionally distinct areas under one electrode, and the 1/f
+background. So the next model needs spatial structure and stochasticity, not just a
+wider parameter distribution. That is now the specification for stage 2, stated with
+numbers rather than guessed.
+
 ## The program
 
-1. **Brain slice** (this repo, built). One organ, one scale, one measured check.
+1. **Brain slice** (this repo, built), including the population test above that
+   rules out parameter heterogeneity as the source of the scalp bandwidth.
 2. **Two organs** (next). Couple the Windkessel cardiovascular model through a
    shared blood pressure variable, which is the real architectural test of the
    coupling layer.

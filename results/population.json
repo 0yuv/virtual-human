@@ -1,0 +1,61 @@
+{
+  "measured": {
+    "channel": "Pz",
+    "peak_hz": 10.7421875,
+    "bw_raw_hz": 1.953125,
+    "bw_1f_removed_hz": 1.953125
+  },
+  "model": [
+    {
+      "case": "single column",
+      "peak_hz": 10.8642578125,
+      "bw_hz": 0.1220703125
+    },
+    {
+      "case": "p spread 150-300",
+      "peak_hz": 11.04736328125,
+      "bw_hz": 0.54931640625,
+      "param": "p",
+      "range": [
+        150.0,
+        300.0
+      ],
+      "n": 12
+    },
+    {
+      "case": "B spread 20-24",
+      "peak_hz": 9.8876953125,
+      "bw_hz": 0.1220703125,
+      "param": "B",
+      "range": [
+        20.0,
+        24.0
+      ],
+      "n": 12
+    },
+    {
+      "case": "B spread 18-26",
+      "peak_hz": 10.07080078125,
+      "bw_hz": 0.1220703125,
+      "param": "B",
+      "range": [
+        18.0,
+        26.0
+      ],
+      "n": 12
+    },
+    {
+      "case": "B spread 16-28",
+      "peak_hz": 10.25390625,
+      "bw_hz": 0.18310546875,
+      "param": "B",
+      "range": [
+        16.0,
+        28.0
+      ],
+      "n": 12
+    }
+  ],
+  "resolution_hz": 0.061,
+  "conclusion": "Drive spread does not broaden. Gain spread broadens but tops out near 0.18 Hz, against a measured 1.7 to 2.2 Hz. Parameter heterogeneity alone does not explain the scalp bandwidth."
+}

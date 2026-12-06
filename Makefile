@@ -1,6 +1,6 @@
 PY ?= python3
 
-.PHONY: test fit figures clean
+.PHONY: test fit figures population clean
 
 test:
 	$(PY) -m pytest -q
@@ -10,6 +10,9 @@ fit:
 
 figures:
 	$(PY) src/figures.py
+
+population:
+	$(PY) src/population.py
 
 clean:
 	rm -rf .pytest_cache
