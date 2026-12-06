@@ -1,13 +1,40 @@
-# Virtual human: cortical column
+# Virtual human
+
+A computational model of human physiology, built one organ at a time and coupled
+where the evidence allows. The first organ is the brain; this repository holds the
+brain slice and the coupling scaffold the later organs plug into.
+
+The ambition is a virtual human: an in silico model of the body that starts generic
+and ends personal, each organ reproducing a measured signal within a stated
+tolerance before it is coupled to the next. A whole-body simulation that predicts
+an arbitrary individual does not exist and is not claimed. What is being built is a
+chain of validated organ models joined by shared variables.
+
+## Where it is now
+
+Stage 1, the cortical column, is built and measured. A Jansen-Rit column is fit to
+the eyes-closed EEG of BCI Competition IV 2a subject 1 and reproduces the 10.74 Hz
+alpha peak within one FFT bin on all five posterior channels, held on a sustained
+limit cycle (1.05 mV, no decay over 120 s). The modelled bandwidth is narrower than
+the recording, which tells you the next model must be a population of columns with
+distributed parameters rather than a better fit of this one.
+
+## The program
+
+1. **Brain slice** (this repo, built). One organ, one scale, one measured check.
+2. **Two organs** (next). Couple the Windkessel cardiovascular model through a
+   shared blood pressure variable, which is the real architectural test of the
+   coupling layer.
+3. **Uncertainty.** Every parameter carries a distribution, every prediction an
+   interval.
+4. **Personal twin.** Last, only after the generic model is trustworthy, feed one
+   person's own data into it.
+
+Each stage is a separate, publishable artifact. None is described as done before it
+is built.
 
 A first organ for a virtual human: a cortical-column model fit to a real EEG
 spectrum, with the measured and modelled spectra on the same axes.
-
-A virtual human is a computational model of human physiology. The version worth
-building is not a whole-body simulation. It is a set of single-organ models that each
-reproduce a measured signal within a stated tolerance, coupled where the evidence
-allows. This repository is the first organ, the brain, and its first check: does a
-standard cortical-column model reproduce the alpha rhythm of a resting human.
 
 The model is the Jansen-Rit column: three coupled neural populations (pyramidal,
 excitatory, inhibitory) represented by their average post-synaptic potentials. It

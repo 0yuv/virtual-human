@@ -19,7 +19,7 @@ h1{font-size:19px;margin:0 0 4px;font-weight:600}
 .sub{color:var(--dim);font-size:13px;max-width:66ch}
 main{
   display:grid; grid-template-columns:1fr 280px; gap:18px;
-  padding:14px 26px 26px; align-items:start;
+  padding:12px 26px 14px; align-items:start;
 }
 @media (max-width:760px){main{grid-template-columns:1fr}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px}
@@ -58,7 +58,7 @@ button:hover{border-color:var(--accent)}
       <span><i style="background:var(--meas)"></i>measured EEG (Pz)</span>
       <span><i style="background:var(--model)"></i>Jansen-Rit model</span>
     </div>
-    <canvas id="plot" width="900" height="460"></canvas>
+    <canvas id="plot" width="900" height="400"></canvas>
   </div>
 
   <div class="panel controls">
@@ -88,10 +88,8 @@ button:hover{border-color:var(--accent)}
 </main>
 
 <footer>
-  Model: Jansen &amp; Rit (1995). Data: BCI Competition IV 2a, subject 1,
-  eyes closed, Pz. The modelled bandwidth is narrower than the measured one: a
-  single column is sharper than a scalp recording, which averages many columns
-  and carries a 1/f floor. That gap is the point of a one-organ first slice.
+  Model: Jansen &amp; Rit (1995). Data: BCI IV 2a, subject 1, eyes closed, Pz.
+  The model is sharper than the recording: one column has no 1/f floor.
 </footer>
 
 <script src="data.js"></script>
