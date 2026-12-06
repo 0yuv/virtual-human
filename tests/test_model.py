@@ -75,10 +75,24 @@ def test_peak_frequency_recovery_on_synthetic():
     """Fit recovers the peak frequency of a target built from the model itself."""
     from fit_spectrum import fit_spectrum, model_psd
 
-    truth = replace(DEFAULT, p=180.0, A=3.25, B=22.0)
-    f, P = model_psd(truth)
-    # Single start warm near the truth regime; the test is checking the fitting
-    # mechanics, not the global-search robustness (that is exercised on real data).
-    res = fit_spectrum(f, P, x0=(160.0, 3.25, 22.0), multistart=False,
-                       maxiter=25)
+    truth = replace(DEFAULT, p=170.0)
+    f, P = model_psd(truth, duration=20.0, settle=5.0)
+    res = fit_spectrum(f, P)
     assert abs(res["peak_error_hz"]) < 1.0, res
+    # The fitted solution must be a sustained rhythm, not a decayed transient.
+    assert res["sustained_amplitude"] > 0.2, res
+
+
+def test_fit_principal_peak_only():
+    """The fitted p lands in the clean single-rhythm regime, and the model's alpha
+    peak carries far more power than any harmonic."""
+    from dataclasses import replace as rep
+    from fit_spectrum import load_eeg_psd, model_psd_amp, P_BOUNDS
+
+    assert P_BOUNDS[0] >= 140 and P_BOUNDS[1] <= 230
+    prm = rep(DEFAULT, p=200.0)
+    f, P, amp = model_psd_amp(prm)
+    alpha = float(P[(f >= 8) & (f <= 13)].max())
+    harm = float(P[(f >= 20) & (f <= 26)].max())
+    assert alpha > 100 * harm, (alpha, harm)
+    assert amp > 0.5

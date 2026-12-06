@@ -10,18 +10,19 @@
       },
       "fit": {
         "params": {
-          "p": 155.9805450122239,
-          "A": 3.176627890194812,
-          "B": 19.641267628092486
+          "p": 200.0,
+          "A": 3.25,
+          "B": 22.0
         },
-        "objective": 0.10856640619692638,
-        "peak_hz_fit": 10.498046875,
+        "objective": 22.961796623489903,
+        "sustained_amplitude": 1.0475301409678048,
+        "peak_hz_fit": 10.7421875,
         "peak_hz_target": 10.498046875,
-        "peak_error_hz": 0.0,
+        "peak_error_hz": 0.244140625,
         "bandwidth_hz_fit": 0.732421875,
         "bandwidth_hz_target": 1.953125,
-        "corr_detrended_log": 0.6757447037781248,
-        "n_starts": 6
+        "corr_detrended_log": 0.7169095841787965,
+        "n_grid": 19
       }
     },
     {
@@ -33,18 +34,19 @@
       },
       "fit": {
         "params": {
-          "p": 173.28172846125932,
-          "A": 3.2472135217245954,
-          "B": 18.94701788208183
+          "p": 200.0,
+          "A": 3.25,
+          "B": 22.0
         },
-        "objective": 0.2145453407558612,
+        "objective": 21.426276562391408,
+        "sustained_amplitude": 1.0475301409678048,
         "peak_hz_fit": 10.7421875,
         "peak_hz_target": 10.7421875,
         "peak_error_hz": 0.0,
-        "bandwidth_hz_fit": 0.48828125,
+        "bandwidth_hz_fit": 0.732421875,
         "bandwidth_hz_target": 1.953125,
-        "corr_detrended_log": 0.6234806206486009,
-        "n_starts": 6
+        "corr_detrended_log": 0.8017845926444228,
+        "n_grid": 19
       }
     },
     {
@@ -56,18 +58,19 @@
       },
       "fit": {
         "params": {
-          "p": 181.50474011401974,
-          "A": 3.128057110677391,
-          "B": 20.362902718535707
+          "p": 200.0,
+          "A": 3.25,
+          "B": 22.0
         },
-        "objective": 0.1247033273778117,
-        "peak_hz_fit": 10.498046875,
+        "objective": 22.519218344290366,
+        "sustained_amplitude": 1.0475301409678048,
+        "peak_hz_fit": 10.7421875,
         "peak_hz_target": 10.498046875,
-        "peak_error_hz": 0.0,
+        "peak_error_hz": 0.244140625,
         "bandwidth_hz_fit": 0.732421875,
         "bandwidth_hz_target": 1.708984375,
-        "corr_detrended_log": 0.6797529590169684,
-        "n_starts": 6
+        "corr_detrended_log": 0.7627032231947442,
+        "n_grid": 19
       }
     },
     {
@@ -79,18 +82,19 @@
       },
       "fit": {
         "params": {
-          "p": 219.48420635605046,
-          "A": 3.249192915040314,
-          "B": 19.3441456019437
+          "p": 200.0,
+          "A": 3.25,
+          "B": 22.0
         },
-        "objective": 0.23538066692265108,
+        "objective": 21.195050311973517,
+        "sustained_amplitude": 1.0475301409678048,
         "peak_hz_fit": 10.7421875,
         "peak_hz_target": 10.7421875,
         "peak_error_hz": 0.0,
         "bandwidth_hz_fit": 0.732421875,
         "bandwidth_hz_target": 2.197265625,
-        "corr_detrended_log": 0.6265234129823798,
-        "n_starts": 6
+        "corr_detrended_log": 0.8063002725130247,
+        "n_grid": 19
       }
     },
     {
@@ -102,18 +106,19 @@
       },
       "fit": {
         "params": {
-          "p": 154.8133424949806,
-          "A": 3.2468064750879098,
-          "B": 18.838273705110073
+          "p": 200.0,
+          "A": 3.25,
+          "B": 22.0
         },
-        "objective": 0.20009952400857564,
+        "objective": 21.55487365610137,
+        "sustained_amplitude": 1.0475301409678048,
         "peak_hz_fit": 10.7421875,
         "peak_hz_target": 10.7421875,
         "peak_error_hz": 0.0,
         "bandwidth_hz_fit": 0.732421875,
         "bandwidth_hz_target": 1.708984375,
-        "corr_detrended_log": 0.6266740731544299,
-        "n_starts": 6
+        "corr_detrended_log": 0.8017020237205067,
+        "n_grid": 19
       }
     }
   ]

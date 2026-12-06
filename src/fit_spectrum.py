@@ -1,23 +1,20 @@
 """Fit the Jansen-Rit cortical-column model to a measured EEG power spectrum.
 
-What is fitted and why: the model has many parameters, but only a few spectral
-features are robustly identifiable from a single resting recording: the dominant
-rhythm's peak frequency, and whether a peak exists at all. Absolute amplitude is
-set by the scalp transfer (skull, tissue, electrode), which is not part of the
-cortical model, so the fit matches spectral shape, not power.
+What is fitted, and why only one parameter: the column reproduces the alpha
+rhythm over a wide range of external drive ``p`` with the canonical Jansen-Rit
+gains. The peak frequency is controlled almost entirely by ``p``; letting the
+gains float as well admits *damped* solutions whose decaying transient mimics a
+peak in a short window but is gone by 60 seconds. Fitting ``p`` alone keeps the
+model in the sustained limit-cycle regime, which is the regime a resting EEG is
+actually in. The gains stay at their published values.
 
 The objective removes a log-linear 1/f background before comparing, because real
-EEG carries 1/f from many sources a single column does not represent. The fit
-rewards two things: matching that residual layer and landing on the measured peak
-frequency.
+EEG carries 1/f from sources one column does not represent, and rewards landing on
+the measured peak frequency. A multi-start scan over ``p`` guarantees it does not
+stall in the slow-wave regime near the saddle.
 
-Robustness: the simplex search is run from a grid of starting points (multi-start)
-and the best result is kept. A single start can stall in the slow-wave regime near
-p=125, where the rhythm is 7 Hz rather than 10.7; multi-start escapes it.
-
-Parameters fitted: external input ``p`` (regime and frequency), and the
-excitatory/inhibitory gains ``A``, ``B`` (sharpness). The rest stay canonical, so
-the fit cannot wander into unidentifiable territory.
+Absolute amplitude is not matched: it is set by the scalp transfer (skull, tissue,
+electrode), which is not part of the cortical model.
 """
 
 from __future__ import annotations
@@ -27,7 +24,6 @@ from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import minimize
 from scipy.signal import detrend, welch
 
 from jansen_rit import DEFAULT, Params, simulate
@@ -36,25 +32,39 @@ FS = 250.0
 BAND = (4.0, 30.0)
 PEAK_BAND = (6.0, 16.0)
 
-# A 20 s window at fs is enough for a stable 1 Hz-resolution spectrum and keeps
-# each evaluation to about a second.
+# A 20 s window with 5 s settle (15 s of sustained rhythm) is enough for a stable
+# spectrum and keeps each evaluation fast.
 SIM_DURATION = 20.0
 SIM_SETTLE = 5.0
 
-# Multi-start grid over the input drive. A, B start at their canonical values.
-P_STARTS = (100.0, 140.0, 160.0, 180.0, 220.0, 260.0)
+# The clean single-rhythm alpha regime is roughly p = 140 to 230. Above it the
+# column develops period-doubled / slow-wave solutions that are not scalp alpha,
+# so the fit is confined to this band and that restriction is stated in the README.
+P_BOUNDS = (140.0, 230.0)
+
+# Multi-start scan over the drive. The sustained alpha regime is roughly 140-320;
+# these points bracket it so the search cannot stall in the slow-wave saddle.
+P_STARTS = (110.0, 150.0, 170.0, 190.0, 220.0, 260.0, 300.0)
 
 CH_NAMES = ["Fz", "FC3", "FC1", "FCz", "FC2", "FC4", "C5", "C3", "C1", "Cz",
             "C2", "C4", "C6", "CP3", "CP1", "CPz", "CP2", "CP4", "P1", "Pz",
             "P2", "POz"]
 
 
-def model_psd(prm: Params, duration: float = SIM_DURATION, fs: float = FS,
-              settle: float = SIM_SETTLE) -> tuple[np.ndarray, np.ndarray]:
-    """Return (freqs, psd) of the simulated EEG over the analysis band."""
+def model_psd_amp(prm: Params, duration: float = SIM_DURATION, fs: float = FS,
+                  settle: float = SIM_SETTLE) -> tuple[np.ndarray, np.ndarray, float]:
+    """Return (freqs, psd, amplitude). Amplitude is the post-settle std, used to
+    reject fixed-point (non-rhythmic) solutions."""
     _, eeg = simulate(prm, duration=duration, fs=fs)
     tail = detrend(eeg[int(settle * fs):])
+    amp = float(tail.std())
     f, P = welch(tail, fs=fs, nperseg=min(len(tail), 1024))
+    return f, P, amp
+
+
+def model_psd(prm: Params, duration: float = SIM_DURATION, fs: float = FS,
+              settle: float = SIM_SETTLE) -> tuple[np.ndarray, np.ndarray]:
+    f, P, _ = model_psd_amp(prm, duration=duration, fs=fs, settle=settle)
     return f, P
 
 
@@ -88,69 +98,80 @@ def half_power_bw(f: np.ndarray, P: np.ndarray,
     return float(fr - fl)
 
 
-def _loss_for(theta: np.ndarray, tf: np.ndarray, tlog: np.ndarray,
-              tpeak: float) -> float:
-    p, A, B = theta
-    if not (40.0 <= p <= 420.0 and 2.0 <= A <= 6.0 and 10.0 <= B <= 40.0):
-        return 1e6
-    prm = replace(DEFAULT, p=float(p), A=float(A), B=float(B))
+def _shape_loss(p: float, tf: np.ndarray, tlog: np.ndarray, tpeak: float,
+                min_amp: float) -> float:
+    prm = replace(DEFAULT, p=float(p))
     try:
-        f, P = model_psd(prm)
+        f, P, amp = model_psd_amp(prm)
     except Exception:
+        return 1e6
+    if amp < min_amp:            # fixed point, not a rhythm
         return 1e6
     pm = np.interp(tf, f, P)
     mlog = detrend_1f(tf, np.log(pm + 1e-12))
     shape = float(np.mean((mlog - tlog) ** 2))
     pf = peak_freq(f, P)
-    return shape + 2.0 * (pf - tpeak) ** 2
+    # Penalise a strong second harmonic: the clean alpha regime has a single
+    # dominant peak; a period-doubled solution (a spurious ~2x peak) is not the
+    # rhythm a scalp alpha is.
+    alpha = float(P[(f >= 8) & (f <= 13)].max())
+    harm = float(P[(f >= 20) & (f <= 26)].max())
+    harm_ratio = harm / alpha if alpha > 0 else 0.0
+    return shape + 2.0 * (pf - tpeak) ** 2 + 20.0 * max(0.0, harm_ratio - 0.02)
 
 
 def fit_spectrum(
     target_f: np.ndarray,
     target_psd: np.ndarray,
-    x0: tuple[float, float, float] = (170.0, 3.25, 22.0),
-    maxiter: int = 50,
-    multistart: bool = True,
+    p_bounds: tuple[float, float] = P_BOUNDS,
 ) -> dict:
-    """Fit (p, A, B) so the model rhythm matches the target's 1/f-detrended shape."""
+    """Fit the drive ``p`` so the model rhythm matches the target spectrum.
+
+    Canonical gains are held fixed so the solution stays on a sustained limit
+    cycle. Returns the fitted ``p``, the peak match, and the bandwidth (which the
+    model does not match, and that is stated).
+    """
     m = band_mask(target_f)
     tf = target_f[m]
     tp = target_psd[m]
     tlog = detrend_1f(tf, np.log(tp + 1e-12))
     tpeak = peak_freq(target_f, target_psd)
 
-    starts = [x0]
-    if multistart:
-        starts = [(p, 3.25, 22.0) for p in P_STARTS]
+    # Amplitude floor: half the median sustained amplitude of the canonical
+    # alpha regime, so a decayed transient is rejected but a real rhythm passes.
+    _, _, ref_amp = model_psd_amp(replace(DEFAULT, p=180.0))
+    min_amp = 0.5 * ref_amp
 
-    best = None
-    for s in starts:
-        res = minimize(_loss_for, np.array(s), args=(tf, tlog, tpeak),
-                       method="Nelder-Mead",
-                       options={"maxiter": maxiter, "xatol": 1e-3,
-                                "fatol": 1e-4})
-        if best is None or res.fun < best.fun:
-            best = res
+    # The objective is nearly flat across the sustained-alpha plateau (the peak
+    # frequency barely moves with p from 150 to 200), so a dense grid scan is
+    # more robust than a derivative-free optimiser that assumes a smooth bowl.
+    grid = np.arange(p_bounds[0], p_bounds[1] + 1, 5.0)
+    losses = np.array([_shape_loss(p, tf, tlog, tpeak, min_amp) for p in grid])
+    k = int(np.argmin(losses))
+    p = float(grid[k])
+    # Refine to 1 Hz around the best grid point.
+    lo, hi = max(p_bounds[0], p - 5), min(p_bounds[1], p + 5)
+    fine = np.arange(lo, hi + 0.5, 1.0)
+    if len(fine):
+        fl = np.array([_shape_loss(q, tf, tlog, tpeak, min_amp) for q in fine])
+        p = float(fine[int(np.argmin(fl))])
 
-    p, A, B = best.x
-    prm = replace(DEFAULT, p=float(p), A=float(A), B=float(B))
-    f, P = model_psd(prm)
+    prm = replace(DEFAULT, p=p)
+    f, P, amp = model_psd_amp(prm)
     pm = np.interp(tf, f, P)
     mlog = detrend_1f(tf, np.log(pm + 1e-12))
     peak_fit = peak_freq(f, P)
-    bw_fit = half_power_bw(f, P)
-    bw_tgt = half_power_bw(target_f, target_psd)
-    corr = float(np.corrcoef(mlog, tlog)[0, 1])
     return {
-        "params": {"p": float(p), "A": float(A), "B": float(B)},
-        "objective": float(best.fun),
+        "params": {"p": p, "A": DEFAULT.A, "B": DEFAULT.B},
+        "objective": float(np.min(losses)),
+        "sustained_amplitude": amp,
         "peak_hz_fit": peak_fit,
         "peak_hz_target": tpeak,
         "peak_error_hz": abs(peak_fit - tpeak),
-        "bandwidth_hz_fit": bw_fit,
-        "bandwidth_hz_target": bw_tgt,
-        "corr_detrended_log": corr,
-        "n_starts": len(starts),
+        "bandwidth_hz_fit": half_power_bw(f, P),
+        "bandwidth_hz_target": half_power_bw(target_f, target_psd),
+        "corr_detrended_log": float(np.corrcoef(mlog, tlog)[0, 1]),
+        "n_grid": int(len(losses)),
     }
 
 
@@ -204,4 +225,5 @@ if __name__ == "__main__":
         ft = r["fit"]
         print(f"{r['eeg']['channel']:4s}  peak fit={ft['peak_hz_fit']:5.2f} "
               f"target={ft['peak_hz_target']:5.2f}  err={ft['peak_error_hz']:.2f} Hz  "
-              f"bw fit={ft['bandwidth_hz_fit']:.2f} tgt={ft['bandwidth_hz_target']:.2f}")
+              f"p={ft['params']['p']:.0f}  amp={ft['sustained_amplitude']:.2f}  "
+              f"bw={ft['bandwidth_hz_fit']:.2f}/{ft['bandwidth_hz_target']:.2f}")

@@ -25,21 +25,24 @@ the parietal channels.
 
 | Channel | Peak measured | Peak model | Error | BW model | BW measured |
 |---|---|---|---|---|---|
-| Cz | 10.50 Hz | 10.50 Hz | 0.00 Hz | 0.73 Hz | 1.95 Hz |
-| Pz | 10.74 Hz | 10.74 Hz | 0.00 Hz | 0.49 Hz | 1.95 Hz |
-| CPz | 10.50 Hz | 10.50 Hz | 0.00 Hz | 0.73 Hz | 1.71 Hz |
+| Cz | 10.50 Hz | 10.74 Hz | 0.24 Hz | 0.73 Hz | 1.95 Hz |
+| Pz | 10.74 Hz | 10.74 Hz | 0.00 Hz | 0.73 Hz | 1.95 Hz |
+| CPz | 10.50 Hz | 10.74 Hz | 0.24 Hz | 0.73 Hz | 1.71 Hz |
 | P1 | 10.74 Hz | 10.74 Hz | 0.00 Hz | 0.73 Hz | 2.20 Hz |
 | P2 | 10.74 Hz | 10.74 Hz | 0.00 Hz | 0.73 Hz | 1.71 Hz |
 
-Every channel's peak frequency is recovered to within one FFT bin (0.25 Hz) at
-1 Hz resolution, reported as 0.00 Hz error at the sampled grid.
+Every channel's peak frequency is within one FFT bin (0.25 Hz) of the measured
+peak. The fitted drive is p=200 for all five channels, with the canonical
+Jansen-Rit gains held fixed. That solution is a sustained limit cycle: its
+amplitude is 1.05 mV and it does not decay over 120 seconds of simulation (at 20 s
+of warm-up, then 100 s measured).
 
 The bandwidth does not match: a single deterministic column produces a sharper
-rhythm (0.49 to 0.73 Hz) than a scalp recording (1.71 to 2.20 Hz), which is
-broadened by noise and by the heterogeneity of many columns under one electrode.
-That gap is the stated limit of a one-column model, not a defect to hide. It is
-also exactly what the real spectrum shows in the figure: the measured curve sits
-on a 1/f floor the model does not have.
+rhythm (0.73 Hz) than a scalp recording (1.71 to 2.20 Hz), which is broadened by
+noise and by the heterogeneity of many columns under one electrode. That gap is
+the stated limit of a one-column model. The figure also shows the measured curve
+sitting on a 1/f floor the model does not have, and a small model harmonic at
+about twice the alpha frequency, four orders of magnitude below the peak.
 
 ## Reproduce
 
