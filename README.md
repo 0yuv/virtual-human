@@ -1,10 +1,10 @@
-# Virtual human, brain slice
+# Virtual human: cortical column
 
 A first organ for a virtual human: a cortical-column model fit to a real EEG
 spectrum, with the measured and modelled spectra on the same axes.
 
-A virtual human is a computational model of human physiology. The honest version
-is not a whole-body simulation. It is a set of single-organ models that each
+A virtual human is a computational model of human physiology. The version worth
+building is not a whole-body simulation. It is a set of single-organ models that each
 reproduce a measured signal within a stated tolerance, coupled where the evidence
 allows. This repository is the first organ, the brain, and its first check: does a
 standard cortical-column model reproduce the alpha rhythm of a resting human.
