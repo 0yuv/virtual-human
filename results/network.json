@@ -1,0 +1,131 @@
+{
+  "measured": {
+    "channel": "Pz",
+    "peak_hz": 10.7421875,
+    "bw_hz": 1.953125
+  },
+  "background_level": 3.0679385651468083,
+  "background_ratio": 0.11612017306727934,
+  "model": [
+    {
+      "case": "noise 0/s, no floor",
+      "noise_sd": 0.0,
+      "peak_hz": 10.6201171875,
+      "bw_hz": 0.1220703125
+    },
+    {
+      "case": "noise 40/s, no floor",
+      "noise_sd": 40.0,
+      "peak_hz": 10.43701171875,
+      "bw_hz": 0.42724609375
+    },
+    {
+      "case": "noise 80/s, no floor",
+      "noise_sd": 80.0,
+      "peak_hz": 6.2255859375,
+      "bw_hz": 0.91552734375
+    },
+    {
+      "case": "noise 120/s, no floor",
+      "noise_sd": 120.0,
+      "peak_hz": 6.16455078125,
+      "bw_hz": 0.79345703125
+    },
+    {
+      "case": "noise 160/s, no floor",
+      "noise_sd": 160.0,
+      "peak_hz": 6.103515625,
+      "bw_hz": 0.91552734375
+    }
+  ],
+  "grid": [
+    {
+      "noise_sd": 0.0,
+      "tau_s": 0.1,
+      "peak_hz": 10.6201171875,
+      "bw_hz": 0.1220703125,
+      "peak_no_floor": 10.6201171875,
+      "bw_no_floor": 0.1220703125
+    },
+    {
+      "noise_sd": 40.0,
+      "tau_s": 0.1,
+      "peak_hz": 10.43701171875,
+      "bw_hz": 0.42724609375,
+      "peak_no_floor": 10.43701171875,
+      "bw_no_floor": 0.42724609375
+    },
+    {
+      "noise_sd": 80.0,
+      "tau_s": 0.1,
+      "peak_hz": 6.2255859375,
+      "bw_hz": 1.0986328125,
+      "peak_no_floor": 6.2255859375,
+      "bw_no_floor": 0.91552734375
+    },
+    {
+      "noise_sd": 120.0,
+      "tau_s": 0.1,
+      "peak_hz": 6.103515625,
+      "bw_hz": 0.79345703125,
+      "peak_no_floor": 6.16455078125,
+      "bw_no_floor": 0.79345703125
+    },
+    {
+      "noise_sd": 160.0,
+      "tau_s": 0.1,
+      "peak_hz": 6.103515625,
+      "bw_hz": 0.91552734375,
+      "peak_no_floor": 6.103515625,
+      "bw_no_floor": 0.91552734375
+    }
+  ],
+  "equal_power_mixtures": [
+    {
+      "sources": 4,
+      "centers_hz": [
+        9.8,
+        11.6
+      ],
+      "peak_hz": 10.999999999999893,
+      "bw_hz": 0.12999999999999545
+    },
+    {
+      "sources": 16,
+      "centers_hz": [
+        9.5,
+        11.5
+      ],
+      "peak_hz": 10.434999999999906,
+      "bw_hz": 2.109999999999957
+    },
+    {
+      "sources": 32,
+      "centers_hz": [
+        9.5,
+        11.5
+      ],
+      "peak_hz": 10.469999999999905,
+      "bw_hz": 2.0699999999999577
+    },
+    {
+      "sources": 64,
+      "centers_hz": [
+        9.0,
+        12.0
+      ],
+      "peak_hz": 10.524999999999903,
+      "bw_hz": 3.049999999999933
+    }
+  ],
+  "best": {
+    "noise_sd": 80.0,
+    "tau_s": 0.1,
+    "peak_hz": 6.2255859375,
+    "bw_hz": 1.0986328125,
+    "peak_no_floor": 6.2255859375,
+    "bw_no_floor": 0.91552734375
+  },
+  "resolution_hz": 0.2441,
+  "conclusion": "Intrinsic-frequency spread plus independent neural noise plus the measured 1/f floor is compared against the scalp rhythm; the grid row closest to the measured width is the stage-2 configuration."
+}

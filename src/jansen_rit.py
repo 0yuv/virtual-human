@@ -61,14 +61,18 @@ def sigmoid(v: np.ndarray | float, prm: Params) -> np.ndarray | float:
     return 2.0 * prm.e0 / (1.0 + np.exp(prm.r * (prm.v0 - v)))
 
 
-def derivatives(y: np.ndarray, prm: Params) -> np.ndarray:
-    """Right-hand side of the six coupled ODEs."""
+def derivatives(y: np.ndarray, prm: Params, p_offset: float = 0.0) -> np.ndarray:
+    """Right-hand side of the six coupled ODEs.
+
+    ``p_offset`` adds a time-varying external drive on top of the constant input,
+    which is how noise enters the model.
+    """
     y0, y1, y2, y3, y4, y5 = y
     dy0 = y3
     dy1 = y4
     dy2 = y5
     dy3 = prm.A * prm.a * sigmoid(y1 - y2, prm) - 2.0 * prm.a * y3 - prm.a**2 * y0
-    dy4 = prm.A * prm.a * (prm.p + prm.C2 * sigmoid(prm.C1 * y0, prm)) - 2.0 * prm.a * y4 - prm.a**2 * y1
+    dy4 = prm.A * prm.a * (prm.p + p_offset + prm.C2 * sigmoid(prm.C1 * y0, prm)) - 2.0 * prm.a * y4 - prm.a**2 * y1
     dy5 = prm.B * prm.b * prm.C4 * sigmoid(prm.C3 * y0, prm) - 2.0 * prm.b * y5 - prm.b**2 * y2
     return np.array([dy0, dy1, dy2, dy3, dy4, dy5], dtype=float)
 

@@ -40,9 +40,47 @@ the sum from 0.12 to at most 0.55 Hz, still a factor of about four short of the
 recording. A single deterministic column, even a population of them, cannot produce
 the scalp bandwidth. What is missing is what one column has no term for: neural
 noise, the mixing of functionally distinct areas under one electrode, and the 1/f
-background. So the next model needs spatial structure and stochasticity, not just a
-wider parameter distribution. That is now the specification for stage 2, stated with
-numbers rather than guessed.
+background. That is the specification for stage 2, and stage 2 is built below.
+
+## Stage 2: noise, area spread, and the 1/f floor
+
+`src/network.py` adds the three missing terms: eight areas with intrinsic
+frequencies spread over 8-13 Hz (`B` 16 to 28), an independent Ornstein-Uhlenbeck
+drive on each area (the cortex is stochastic, and the noise is not shared by every
+patch), and a 1/f floor calibrated to the recording's own background-to-peak ratio
+(0.116) so the floor is measured, not tuned. Same Welch parameters, same half-power
+metric as everywhere else.
+
+| Configuration | Peak | Half-power width |
+|---|---|---|
+| Area spread only | 10.62 Hz | 0.122 Hz |
+| Spread + noise 40/s | 10.44 Hz | 0.427 Hz |
+| Spread + noise 80/s | 6.23 Hz | 0.916 Hz (peak lost) |
+| Spread + noise 120-160/s | 6.10-6.16 Hz | 0.79-0.92 Hz (peak lost) |
+| Measured scalp (Pz) | 10.74 Hz | **1.95 Hz** |
+
+Noise widens the rhythm but detunes it: at the largest drive that keeps the 10.7 Hz
+peak (40/s) the width is 0.43 Hz, still 4.5x short; beyond that the rhythm collapses
+into the low-frequency floor near 6.2 Hz. The 1/f floor at the measured ratio changes
+nothing measurable at this level, because it sits well below the peak.
+
+The constructive check says what would suffice. Summing the measured single-column
+shape at near-equal power across a band:
+
+| Equal-power generators | Band | Peak | Half-power width |
+|---|---|---|---|
+| 4 | 9.8-11.6 Hz | 11.0 Hz | 0.13 Hz (bimodal lobes) |
+| 16 | 9.5-11.5 Hz | 10.43 Hz | **2.11 Hz** |
+| 32 | 9.5-11.5 Hz | 10.47 Hz | 2.07 Hz |
+| 64 | 9.0-12.0 Hz | 10.52 Hz | 3.05 Hz |
+
+So the ingredient the model still lacks is **dense, roughly equal-power frequency
+sharing across many areas**: sixteen or more generators across 2 Hz reproduce the
+measured 1.95 Hz, while four widely spaced generators make a bimodal spectrum that
+measures narrow per lobe, and a parameter draw where one area dominates never gets
+there. That is the next model, stated with numbers: a network of 16+ areas oscillating
+across 9.5-11.5 Hz with comparable amplitude (normalized resonance or phase
+diffusion), not a wider parameter distribution.
 
 ## The program
 
